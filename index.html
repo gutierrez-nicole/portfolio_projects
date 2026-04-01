@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Left Behind, Still Standing</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=unbounded:300,400,500,700,900|instrument-sans:400,500,600" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #04060f;
+  --ink: #e8ecff;
+  --ink-dim: rgba(180,190,240,0.5);
+  --ink-faint: rgba(160,172,230,0.25);
+  --surface: rgba(255,255,255,0.032);
+  --surface-hover: rgba(255,255,255,0.06);
+  --edge: rgba(255,255,255,0.07);
+  --edge-hover: rgba(255,255,255,0.16);
+  --rose: #fb7185;
+  --indigo: #818cf8;
+  --sky: #38bdf8;
+  --gold: #f59e0b;
+  --emerald: #34d399;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Instrument Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* noise grain overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 100;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+.shell {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  padding: 0 56px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 36px 0 32px;
+  border-bottom: 1px solid var(--edge);
+  position: relative;
+}
+
+header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(129,140,248,0.6) 30%, rgba(251,113,133,0.4) 70%, transparent 100%);
+}
+
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(129,140,248,0.2), rgba(251,113,133,0.15));
+  border: 1px solid rgba(129,140,248,0.3);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-icon::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #818cf8, transparent 70%);
+  box-shadow: 0 0 12px #818cf8;
+  animation: orb 3s ease-in-out infinite;
+}
+
+@keyframes orb {
+  0%, 100% { transform: translate(-3px, -3px) scale(1); }
+  50%       { transform: translate(3px, 3px) scale(0.85); }
+}
+
+.logo-text {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.header-center {
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  text-align: center;
+}
+
+.header-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.header-title span {
+  background: linear-gradient(90deg, #f9a8d4, #c084fc 45%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.header-sub {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  letter-spacing: 0.04em;
+}
+
+.header-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(52,211,153,0.25);
+  background: rgba(52,211,153,0.06);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--emerald);
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  animation: ping 1.8s ease-in-out infinite;
+}
+
+@keyframes ping {
+  0%   { box-shadow: 0 0 0 0 rgba(52,211,153,0.6); }
+  70%  { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
+  100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+}
+
+/* BODY GRID */
+.body {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  overflow: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+  border-right: 1px solid var(--edge);
+  padding: 40px 32px 40px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.sidebar::after {
+  content: '';
+  position: absolute;
+  right: -1px; top: 20%; bottom: 20%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(129,140,248,0.4) 50%, transparent);
+}
+
+.sidebar-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 24px;
+}
+
+.mission-text {
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: var(--ink-dim);
+  margin-bottom: 32px;
+}
+
+.mission-text strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.stat-item { position: relative; }
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.stat-n {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.04em;
+}
+
+.stat-lbl {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.bar {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  animation: grow 1.4s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes grow { from { width: 0; } }
+
+.sidebar-footer {
+  padding-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+
+.cohort-label {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+}
+
+.cohort-avatars { display: flex; }
+
+.mini-av {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: linear-gradient(135deg, rgba(129,140,248,0.4), rgba(251,113,133,0.3));
+  margin-left: -6px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.6);
+}
+
+.mini-av:first-child { margin-left: 0; }
+
+/* CARDS AREA */
+.cards-area {
+  padding: 40px 0 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* CARD */
+.card {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: background .3s, border-color .3s, transform .3s;
+  animation: slideIn .55s cubic-bezier(.22,1,.36,1) both;
+}
+
+.card:nth-child(1) { animation-delay: .08s; }
+.card:nth-child(2) { animation-delay: .18s; }
+.card:nth-child(3) { animation-delay: .28s; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 18%; bottom: 18%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  transition: opacity .3s, top .3s, bottom .3s;
+  opacity: 0.6;
+}
+
+.card:nth-child(1)::after { background: var(--rose); }
+.card:nth-child(2)::after { background: var(--indigo); }
+.card:nth-child(3)::after { background: var(--sky); }
+
+.card:hover {
+  background: var(--surface-hover);
+  border-color: var(--edge-hover);
+  transform: translateX(4px);
+}
+
+.card:hover::before { opacity: 1; }
+.card:hover::after  { opacity: 1; top: 10%; bottom: 10%; }
+
+/* AVATAR */
+.av-wrap {
+  position: relative;
+  width: 72px; height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.av-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  animation: spin 8s linear infinite;
+}
+
+.card:nth-child(1) .av-ring { background: conic-gradient(from 0deg,   #fb7185, #c084fc, #818cf8, #fb7185); }
+.card:nth-child(2) .av-ring { background: conic-gradient(from 120deg, #818cf8, #38bdf8, #c084fc, #818cf8); }
+.card:nth-child(3) .av-ring { background: conic-gradient(from 240deg, #38bdf8, #fb7185, #818cf8, #38bdf8); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.av-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* CARD INFO */
+.card-info { min-width: 0; }
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.card-name {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.card:nth-child(1) .role-chip { background: rgba(251,113,133,0.12); color: var(--rose);   border: 1px solid rgba(251,113,133,0.22); }
+.card:nth-child(2) .role-chip { background: rgba(129,140,248,0.12); color: var(--indigo); border: 1px solid rgba(129,140,248,0.22); }
+.card:nth-child(3) .role-chip { background: rgba(56,189,248,0.12);  color: var(--sky);    border: 1px solid rgba(56,189,248,0.22); }
+
+.card-desc {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  line-height: 1.6;
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--ink-dim);
+}
+
+.pill-tag .dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* CARD ASIDE */
+.vdiv {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(180deg, transparent, var(--edge) 30%, var(--edge) 70%, transparent);
+  margin: 0 6px;
+}
+
+.card-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+  min-width: 120px;
+}
+
+.aside-metric { text-align: right; }
+
+.aside-metric .albl {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 3px;
+}
+
+.aside-metric .aval {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.cert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(251,113,133,0.08));
+  border: 1px solid rgba(245,158,11,0.22);
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.cert-icon {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold), rgba(245,158,11,0.4));
+  box-shadow: 0 0 8px rgba(245,158,11,0.5);
+  flex-shrink: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  html, body { height: auto; overflow: auto; }
+  .shell { height: auto; padding: 0 24px; }
+  .body { grid-template-columns: 1fr; }
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--edge);
+    padding: 32px 0;
+  }
+  .sidebar::after { display: none; }
+  .cards-area { padding: 32px 0 48px; }
+  .card { grid-template-columns: 64px 1fr; }
+  .card-aside, .vdiv { display: none; }
+  .header-center {
+    position: static;
+    transform: none;
+    text-align: left;
+    margin: 16px 0 0;
+    width: 100%;
+  }
+  header { flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+}
+
+@media (max-width: 600px) {
+  .card-name { font-size: 0.82rem; }
+  .header-title { font-size: 1.4rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-mark">
+      <div class="logo-icon"></div>
+      <span class="logo-text">Class of '25</span>
+    </div>
+
+    <div class="header-center">
+      <div class="header-title">Left Behind, <span>Still Standing</span></div>
+      <div class="header-sub">Not everyone finished — but the best ones stayed</div>
+    </div>
+
+    <div class="header-tag">
+      <span class="live-dot"></span>
+      Active Team
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-eyebrow">Our Story</div>
+        <p class="mission-text">
+          Not everyone finished the journey, but the ones who remained carried it forward with
+          <strong>quiet strength</strong>, unwavering loyalty, and a whole lot of heart.
+        </p>
+
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-n">3</span>
+              <span class="stat-lbl">Survivors</span>
+            </div>
+            <div class="bar">
+              <div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#818cf8,#c084fc)"></div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-n">3×</span>
+              <span class="stat-lbl">Dean's List</span>
+            </div>
+            <div class="bar">
+              <div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);animation-delay:.2s"></div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-n">3×</span>
+              <span class="stat-lbl">Blockchain Cert.</span>
+            </div>
+            <div class="bar">
+              <div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#fb7185);animation-delay:.4s"></div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-n">3</span>
+              <span class="stat-lbl">Projects Shipped</span>
+            </div>
+            <div class="bar">
+              <div class="bar-fill" style="width:66%;background:linear-gradient(90deg,#34d399,#38bdf8);animation-delay:.6s"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="cohort-label">Team Cohort</div>
+        <div class="cohort-avatars">
+          <div class="mini-av">G</div>
+          <div class="mini-av">A</div>
+          <div class="mini-av">K</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CARDS -->
+    <main class="cards-area">
+
+      <!-- Card 1: Lana Jane Tuano -->
+      <article class="card">
+        <div class="av-wrap">
+          <div class="av-ring"></div>
+          <img class="av-img" src="images/jane.jpeg" alt="Lana Jane Tuano profile photo">
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <div class="card-name">Lana Jane Tuano</div>
+            <span class="role-chip">UI/UX Designer</span>
+          </div>
+          <div class="card-desc">Creating intuitive and visually stunning user interfaces that deliver exceptional user experiences.</div>
+          <div class="card-pills">
+            <span class="pill-tag"><span class="dot" style="background:#818cf8"></span>Academic: Dean's List</span>
+            <span class="pill-tag"><span class="dot" style="background:#f59e0b"></span>Top Project: BooksStore Inventory</span>
+          </div>
+        </div>
+        <div class="vdiv"></div>
+        <div class="card-aside">
+          <div class="aside-metric">
+            <div class="albl">Status</div>
+            <div class="aval">Active</div>
+          </div>
+          <div class="aside-metric">
+            <div class="albl">Top Project</div>
+            <div class="aval">Book Portal</div>
+          </div>
+          <div class="cert-badge"><div class="cert-icon"></div>Blockchain</div>
+        </div>
+      </article>
+
+      <!-- Card 2: Ashley Nicole T. Gutierrez -->
+      <article class="card">
+        <div class="av-wrap">
+          <div class="av-ring"></div>
+          <img class="av-img" src="images/nik.jpg" alt="Ashley Nicole T. Gutierrez profile photo">
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <div class="card-name">Ashley Nicole T. Gutierrez</div>
+            <span class="role-chip">Lead Dev</span>
+          </div>
+          <div class="card-desc">Driven to build scalable and maintainable systems using modern technologies and best coding practices.</div>
+          <div class="card-pills">
+            <span class="pill-tag"><span class="dot" style="background:#818cf8"></span>Academic: Dean's List</span>
+            <span class="pill-tag"><span class="dot" style="background:#38bdf8"></span>Top Project: Book Portal</span>
+          </div>
+        </div>
+        <div class="vdiv"></div>
+        <div class="card-aside">
+          <div class="aside-metric">
+            <div class="albl">Status</div>
+            <div class="aval">Active</div>
+          </div>
+          <div class="aside-metric">
+            <div class="albl">Top Project</div>
+            <div class="aval">Book Portal</div>
+          </div>
+          <div class="cert-badge"><div class="cert-icon"></div>Blockchain</div>
+        </div>
+      </article>
+
+      <!-- Card 3: Kathlyn Paguinto -->
+      <article class="card">
+        <div class="av-wrap">
+          <div class="av-ring"></div>
+          <img class="av-img" src="images/kath.jpeg" alt="Kathlyn Paguinto profile photo">
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <div class="card-name">Kathlyn Paguinto</div>
+            <span class="role-chip">QA Tester</span>
+          </div>
+          <div class="card-desc">Passionate about delivering bug-free experiences through thorough manual and automated testing strategies.</div>
+          <div class="card-pills">
+            <span class="pill-tag"><span class="dot" style="background:#818cf8"></span>Academic: Dean's List</span>
+            <span class="pill-tag"><span class="dot" style="background:#34d399"></span>Top Project: Event Ticketing</span>
+          </div>
+        </div>
+        <div class="vdiv"></div>
+        <div class="card-aside">
+          <div class="aside-metric">
+            <div class="albl">Status</div>
+            <div class="aval">Active</div>
+          </div>
+          <div class="aside-metric">
+            <div class="albl">Top Project</div>
+            <div class="aval">Event Ticketing</div>
+          </div>
+          <div class="cert-badge"><div class="cert-icon"></div>Blockchain</div>
+        </div>
+      </article>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  const c = document.getElementById('bg-canvas');
+  const x = c.getContext('2d');
+  let W, H, pts = [];
+
+  function setup() {
+    W = c.width  = window.innerWidth;
+    H = c.height = window.innerHeight;
+    pts = Array.from({ length: 160 }, () => ({
+      x:   Math.random() * W,
+      y:   Math.random() * H,
+      r:   Math.random() * 1.1 + 0.2,
+      a:   Math.random(),
+      spd: Math.random() * 0.12 + 0.03,
+      ph:  Math.random() * Math.PI * 2
+    }));
+  }
+
+  function draw(t) {
+    x.clearRect(0, 0, W, H);
+
+    const g1 = x.createRadialGradient(W * 0.12, H * 0.5, 0, W * 0.12, H * 0.5, W * 0.38);
+    g1.addColorStop(0, 'rgba(129,140,248,0.07)');
+    g1.addColorStop(1, 'transparent');
+    x.fillStyle = g1;
+    x.fillRect(0, 0, W, H);
+
+    const g2 = x.createRadialGradient(W * 0.88, H * 0.5, 0, W * 0.88, H * 0.5, W * 0.3);
+    g2.addColorStop(0, 'rgba(56,189,248,0.055)');
+    g2.addColorStop(1, 'transparent');
+    x.fillStyle = g2;
+    x.fillRect(0, 0, W, H);
+
+    pts.forEach(p => {
+      const op = p.a * (0.55 + 0.45 * Math.sin(t * p.spd + p.ph));
+      x.beginPath();
+      x.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      x.fillStyle = `rgba(200,210,255,${op})`;
+      x.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  setup();
+  window.addEventListener('resize', setup);
+  requestAnimationFrame(draw);
+</script>
+
+</body>
+</html>
